@@ -1,0 +1,39 @@
+# Continuous Inegration (CI) pipeline: GitHub server to automatically test the code when a Pull Request is commanded.
+
+name: Node.js CI Setup
+
+# When to run action 
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+# What to run in action
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest # GitHub's temporary Linux server (boots up)
+
+    # Step 1: Download your repo's code onto the temporary server
+    steps:
+    - name: Check repository
+      uses: actions/checkout@v4
+    
+    # Step 2: Install Node.js on the temporary server
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20.x' # Using a modern stable version of Node
+    
+    # Step 3: Go into your server folder and check dependencies install correctly
+    - name: Install Backend Dependencies 
+      run: |
+        cd server
+        npm install
+    
+    # Step 4: Go into your client folder and check dependencies install correctly
+    - name: Install Frontend Dependencies 
+      run: |
+        cd client
+        npm install
+        
