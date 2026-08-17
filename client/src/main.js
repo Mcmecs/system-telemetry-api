@@ -3,6 +3,7 @@ import javascriptLogo from './assets/javascript.svg'
 import viteLogo from './assets/vite.svg'
 import heroImg from './assets/hero.png'
 import { setupCounter } from './counter.js'
+import { setupRamMonitor } from './ram-monitor.js'
 
 document.querySelector('#app').innerHTML = `
 <section id="center">
@@ -11,6 +12,7 @@ document.querySelector('#app').innerHTML = `
     <img src="${javascriptLogo}" class="framework" alt="JavaScript logo"/>
     <img src="${viteLogo}" class="vite" alt="Vite logo" />
   </div>
+  <div id="ram-monitor"></div>
   <div>
     <h1>Get started</h1>
     <p>Edit <code>src/main.js</code> and save to test <code>HMR</code></p>
@@ -58,3 +60,20 @@ document.querySelector('#app').innerHTML = `
 `
 
 setupCounter(document.querySelector('#counter'))
+setupRamMonitor(document.querySelector('#ram-monitor')) // initializes monitor
+
+// Fetch function
+async function checkApiStatus() {
+  try {
+    const response = await fetch('http://localhost:3000/api/status');
+    if (!response.ok) { // check status code is ok / 200
+      throw new Error(`HTTP error! Status: ${response.status}`);
+    }
+    const data = await response.json(); // parse JSON data
+    console.log('API Status OK:', data);
+  } catch (error) {
+    console.error('Failed to fetch API status:', error);
+  }
+}
+
+checkApiStatus();
