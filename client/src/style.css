@@ -318,6 +318,6 @@ code {
 
 .progress-bar {
   height: 100%;
-  background-color: #4caf50;
+  background-color: #6a4caf;
   transition: width 0.5s ease-in-out;
 }

@@ -2,28 +2,28 @@ import './style.css'
 import javascriptLogo from './assets/javascript.svg'
 import viteLogo from './assets/vite.svg'
 import heroImg from './assets/hero.png'
-import { setupCounter } from './counter.js'
-import { setupRamMonitor } from './ram-monitor.js'
+import { setupMonitor } from './gen-monitor.js'
 
 document.querySelector('#app').innerHTML = `
 <section id="center">
+<div>
+    <h1>System Telemetry API</h1>
+  </div>
   <div class="hero">
     <img src="${heroImg}" class="base" width="170" height="179">
     <img src="${javascriptLogo}" class="framework" alt="JavaScript logo"/>
     <img src="${viteLogo}" class="vite" alt="Vite logo" />
   </div>
   <div id="ram-monitor"></div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/main.js</code> and save to test <code>HMR</code></p>
-  </div>
-  <button id="counter" type="button" class="counter"></button>
+  <div id="cpu-monitor"></div>
+  
 </section>
 
 <div class="ticks"></div>
-
+<div style="height: 200px;"></div>
 <section id="next-steps">
   <div id="docs">
+  <h2> Default Vite Links Below</h2>
     <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#documentation-icon"></use></svg>
     <h2>Documentation</h2>
     <p>Your questions, answered</p>
@@ -59,8 +59,36 @@ document.querySelector('#app').innerHTML = `
 <section id="spacer"></section>
 `
 
-setupCounter(document.querySelector('#counter'))
-setupRamMonitor(document.querySelector('#ram-monitor')) // initializes monitor
+// Initialize RAM Monitor
+setupMonitor(
+  document.querySelector('#ram-monitor'),
+  'http://localhost:3000/api/memory',
+  (data) => `
+        <div class="ram-info">
+         <span>RAM Usage: ${data.used}GB / ${data.total}GB</span>
+        </div>
+        <div class="progress-bar-container">
+         <div class="progress-bar" style="width: ${data.usedPercentage}%;"></div>
+        </div>
+        <p>${data.usedPercentage}% used</p>
+    `
+);
+
+// Initialize CPU Monitor
+setupMonitor(
+  document.querySelector('#cpu-monitor'),
+  'http://localhost:3000/api/cpu',
+  (data) => `
+        <div class="cpu-info">
+         <span>CPU Load: ${data.cpuLoadPercentage}%</span>
+         <span>Cores: ${data.cores}</span>
+        </div>
+        <div class="progress-bar-container">
+         <div class="progress-bar" style="width: ${data.cpuLoadPercentage}%;"></div>
+        </div>
+        <p>Uptime: ${data.uptime.formatted}</p>
+    `
+);
 
 // Fetch function
 async function checkApiStatus() {

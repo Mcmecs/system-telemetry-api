@@ -1,7 +1,8 @@
 const express = require('express');
 const os = require('os'); // for os utility methods
-const cors = require('cors');
+const cors = require('cors'); // needed for cross-origin requests
 const path = require('path');
+const { uptime } = require('process');
 const app = express();
 const PORT = 3000;
 
@@ -38,6 +39,56 @@ app.get('/api/memory', (req, res) => {
     };
 
     res.status(200).json(memoryData); // send the data as JSON response
+})
+
+// Helper function to calculate total and idle CPU times
+function getCpuAverage() {
+    const cpus = os.cpus();
+    let idleMs = 0;
+    let totalMs = 0;
+
+    cpus.forEach(core => {
+        for (let type in core.times) {
+            totalMs += core.times[type];
+        }
+        idleMs += core.times.idle;
+    });
+
+    return { idle: idleMs, total: totalMs };
+}
+
+//Endpoint for CPU info
+// http://localhost:3000/api/cpu
+app.get('/api/cpu', async (req, res) => { //add async since we have await
+    // for load stats
+    const startCalc = getCpuAverage();
+    await new Promise(resolve => setTimeout(resolve, 100));
+    const endCalc = getCpuAverage();
+    const idleDiff = endCalc.idle - startCalc.idle;
+    const totalDiff = endCalc.total - startCalc.total;
+    const usedPercentage = 100 - (100 * idleDiff / totalDiff);
+
+    // get cpu stats
+    const uptimeSeconds = os.uptime();
+    const loadAvg = os.loadavg(); // returns array of 1, 5, & 15 min load avgs
+    const cpuCores = os.cpus().length;
+
+    // reformat uptime
+    const days = Math.floor(uptimeSeconds / (3600 * 24));
+    const hours = Math.floor((uptimeSeconds % (3600 * 24)) / 3600);
+    const mins = Math.floor((uptimeSeconds % 3600) / 60);
+
+    const cpuData = {
+        uptime: {
+            seconds: uptimeSeconds,
+            formatted: `${days}d ${hours}h ${mins}m`
+        },
+        cpuLoadPercentage: parseFloat(usedPercentage.toFixed(1)),
+        cores: cpuCores
+    };
+
+    res.status(200).json(cpuData);
+
 })
 
 // Client side routing (regex to catch all)
